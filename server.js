@@ -1,17 +1,25 @@
 import express from 'express'
+import { logger } from './middleware/logger.js'
+import { notFound, errorHandler } from './middleware/error.js'
+import placesRouter from './routes/places.js'
 
 const app = express()
 const PORT = 3000
 
+app.use(logger)
+app.use(express.json())
 app.use(express.static('public'))
 
-app.get('/api/health', (req, res) => {
-  res.json({ ok: true, time: new Date().toISOString() })
+app.use((req, res, next) => {
+  res.set('X-Course', 'travel-api')
+  next()
 })
 
-app.get('/api/about', (req, res) => {
-  res.json({ name: '小明', city: '台中' })
-})
+app.get('/api/health', (req, res) => res.json({ ok: true }))
+app.use('/api/places', placesRouter)
+
+app.use(notFound)
+app.use(errorHandler)
 
 app.listen(PORT, (err) => {
   if (err) throw err
